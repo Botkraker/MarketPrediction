@@ -2400,3 +2400,43 @@ therefore not a by-product of after-close news being mostly results announcement
 
 The rules are coarse: "other" mixes governance, contracts and sector news. No test was run
 on these types.
+
+## TS. Close-only forecasts, anomalies and news titles (exploratory, 2026-12-23)
+
+`tunindex_forecast_anomalies.ipynb` (run all cells) regenerates every number here.
+
+**Status.** Exploratory, asked for by the owner outside ADR-001 and ADR-002. No
+pre-registration. The index and firm data had been used by H1-H3, P1-P2t and F, so nothing
+here confirms or replaces those results.
+
+**Method.**
+- The models see the Tunindex close only, as log returns. High and low serve once, to drop
+  the 19 copied sessions (§8i.7).
+- Orders are chosen by BIC on 2010-2018: ARMA(1,0), and GARCH(1,1) with Student-t errors.
+- One-step walk-forward from 2014, refit every 60 sessions, scored from 2019. Rewriting day
+  t onward leaves the forecast for day t unchanged.
+- An index anomaly is a return with a two-sided probability under 1% in the forecast made
+  the session before. A 5% label is used where 1% leaves too few days.
+
+| Question | Result |
+|---|---|
+| ARMA(1,0) next return, 2019-2026 (1,917 sessions) | R² vs historical mean 0.093 [0.036, 0.139]; AUC 0.593; direction 57.9% vs 55.9% always up |
+| same, 2024-2026 (665 sessions) | R² 0.096 [0.027, 0.152]; direction 60.3% vs 60.8% always up |
+| GARCH(1,1) variance, QLIKE vs EWMA, 2019-2026 | −0.067 [−0.127, −0.016]; 95% range covers 94.9% |
+| Index anomalies since 2014 | 21 of 3,160 sessions (0.66%); 5% label 150 (4.75%) |
+| Title model (TF-IDF, yearly refits), six arms | AUC 0.47 to 0.54, none beyond the chance limit (about 0.55); planted word 0.74 |
+| Central-bank titles before a 5%-label day | 1.44 times as common, Holm p = 0.045 over 36 tests; 1% label p = 0.096 |
+| Firm titles after 14:10, unusual move at the next trade | rate ratio 4.7 [3.6, 6.0]; 1.1 [0.6, 1.7] ten trades later |
+| same, corporate-action news, volatile stocks and long gaps removed | 4.5 [3.2, 6.0] |
+
+**Reading.**
+- The return result is the known autocorrelation (§8c), not a new signal.
+- The firm result restates P2t's and F's after-close channel as a rate of unusual moves on
+  overlapping data. About 95% of after-close news is still followed by an ordinary move.
+- Firm news before the close also goes with unusual moves (2.9 [2.3, 3.6]). P2t and F found
+  that arm inconclusive for the mean size of the move. Here the title may be reporting a move
+  already under way.
+
+**Choices made after seeing results.** The weekend stratum in the index theme tests, and the
+firm filters. The central-bank pattern is a hypothesis for a pre-registered test on sessions
+after 2026-09-16.

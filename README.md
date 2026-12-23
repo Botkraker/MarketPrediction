@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.12-111111?style=flat-square" alt="Python 3.12">
   <img src="https://img.shields.io/badge/tests-153%20passing-111111?style=flat-square" alt="153 tests passing">
-  <img src="https://img.shields.io/badge/every%20test-pre--registered-111111?style=flat-square" alt="Every test pre-registered">
+  <img src="https://img.shields.io/badge/core%20tests-pre--registered-111111?style=flat-square" alt="Core tests pre-registered">
   <img src="https://img.shields.io/badge/data-DVC%20on%20DagsHub-111111?style=flat-square" alt="Data on DagsHub via DVC">
   <img src="https://img.shields.io/badge/language-French%20news-111111?style=flat-square" alt="French news">
 </p>
@@ -59,6 +59,22 @@ weeks ahead. That also held on the 2023-2026 prices.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md).
 
+## Forecasting and anomalies from the close alone
+
+[tunindex_forecast_anomalies.ipynb](tunindex_forecast_anomalies.ipynb) is a second, self-contained
+look at the same market. It uses only the daily close, fits ARMA, ARIMA, SARIMA, ARCH and GARCH
+models, flags the days they did not expect, and checks those days against the news titles. It
+is exploratory: unlike the tests below, it was not pre-registered. Details are in AUDIT_REPORT,
+section TS.
+
+| Question | Result |
+|---|---|
+| Next-day return, 2019-2026 | ARMA(1,0) explains about 9% of the variance [4%, 14%]; the more complex models do no better |
+| Next-day risk, 2019-2026 | GARCH(1,1) beats a moving-average rule; its 95% range held 94.9% of days |
+| Abnormal days since 2014 | 21 of 3,160 sessions at the 1% level |
+| Do titles explain them? | No better than chance for the index |
+| Single stocks | after company news published once the market has closed, an unusual next move is 4.7 times as common [3.6, 6.0], though about 95% of such news is followed by an ordinary move |
+
 ## Turkey and Tunisia side by side
 
 | | Borsa Istanbul (Ibrahim, Khan & Kaplan, 2025) | Tunis Stock Exchange (this project) |
@@ -72,7 +88,7 @@ The full write-up is in [docs/REPORT.md](docs/REPORT.md).
 
 ## How the tests were run
 
-Every test was written down and tagged in git before we looked at the data that would judge
+Apart from the exploratory notebook above, every test was written down and tagged in git before we looked at the data that would judge
 it. Each one was built on an early period and then run once on a later period kept aside
 for that purpose. Before a result counted, the code had to recover a fake signal planted in
 the data and had to ignore news shifted to the wrong dates. Each test also fixed in advance
@@ -200,6 +216,7 @@ preprocessing/   corpus, labels, sentiment model, tests of each question, unit t
 audit/           data audit, pre-registrations, AUDIT_REPORT.md
 colab/           GPU notebook for training and scoring
 docs/            final report, PRD, pipeline reference, README figure
+tunindex_forecast_anomalies.ipynb   forecasts, anomalies and news titles, in one notebook
 TsEDA.ipynb      time-series exploration
 ```
 
