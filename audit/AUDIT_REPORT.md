@@ -2477,3 +2477,34 @@ implementation of A gives the same 140 calls and 79 of 112.
 §TS measured move sizes in it). Moves are close to close; the opening price and costs were
 not studied. All timed titles come from ilboursa. The text model uses more than two
 text features, an exception to the project rule, logged in the pre-registration.
+
+### TD.2 Working on the rule's limits (2026-12-23)
+
+`title_direction_part2.ipynb`; `audit/PREREG_TITLES2.md`, tag `prereg-titles-v2` (commit
+`961a2fc`). Chosen on 2014-2022, scored once on 2023-01-01 to 2026-09-15. Rule A had already
+been scored on that period (§TD), so this is a second look, not an untouched test.
+
+| rule | calls (a year) | moved | hit rate [95% CI] | best constant | frozen verdict |
+|---|---|---|---|---|---|
+| R1: A, figure above 30% | 22 (6) | 16 | 87.5% [68.8, 100] | 62.5% | HOLDS, 16 moves |
+| R2: A or text model's confident fifth | 263 (71) | 212 | 70.8% [64.3, 77.0] | 56.1% | HOLDS |
+| R3: A, stocks that usually move | 100 (27) | 86 | 70.9% [61.5, 80.5] | 58.1% | HOLDS (flat 20% to 14%) |
+| R4: index, titles + prices | 166 | 166 | 74.1% [67.5, 80.7] | 71.1% | HOLDS by the letter |
+| index, past prices only | 208 | 208 | 70.7% [64.4, 76.4] | 64.9% | |
+
+**After the run (not pre-registered).**
+- R2's calls that A did not make: 71.0% [62.7, 79.2] of 100 moves, best constant 52.0%.
+- Ten trades later: R1 54.5% (11 moves), R2 48.6%, R3 45.8%.
+- R4's hit rate minus "always up" on the same days: +14.3 points [4.8, 23.8] in 2018-2022, +3.0
+  [−3.0, 9.0] in 2023-2026. With titles from the wrong days, 1 of 40 shifts does as well in
+  2023-2026 (mean 70.2%). **R4 is a lead, not a finding:** the frozen rule compared point
+  estimates and should have asked for an interval on the difference. §H1-§P1 stand.
+
+**Opening price (2014-2020, descriptive).** Rule A's average gain of 0.69 points splits into
+0.27 up to the open (60.4% right) and 0.43 from the open to the close (62.3% right). `open`
+equals the close on 54% of stock-days in 2021 and on all of them in 2022, so later years cannot
+be used.
+
+**Fresh test: not run.** ilboursa answers automated requests with a block page and the exchange's
+site did not respond. `preprocessing/extend_titles.py` reads price files saved by hand. One
+change to the notebook after the tag: it skips the fresh section while those files are missing.

@@ -2,9 +2,12 @@
 
     python3 preprocessing/extend_titles.py    -> data/curated/export_2026q4/
 
-Inputs, from the repository's scrapers:
-  data/raw/ilboursa_fresh/ilboursa.csv   scrape_ilboursa.py, 2026-01-01 on
-  data/raw/bvmt_fresh/<ticker>.csv       scrape_tunindex.py --ticker, 2026-08-01 on (PX1 = Tunindex)
+Inputs:
+  data/raw/ilboursa_fresh/ilboursa.csv         titles in scrape_ilboursa.py's format; without it,
+                                               the D1 file, which ends on 2026-10-07
+  data/raw/bvmt_fresh/cotations_<ticker>.csv   price files as ilboursa's download page gives them,
+                                               2026-08-01 on; PX1 is the Tunindex and is required
+    python3 preprocessing/extend_titles.py --needed   lists the tickers with fresh titles
 
 The old export is kept as it is up to 2026-09-15 and only later rows are added. New prices are
 put on the old basis with the ratio of the closes on the days both files share. Fresh titles
@@ -13,19 +16,26 @@ to check the pipeline against the old export.
 """
 from __future__ import annotations
 
+import sys
+
 import numpy as np
 import pandas as pd
 
 import h3
 from config import PRICE_REPORT_PATTERN
 
+sys.path.insert(0, str(h3.ROOT / "scrapers"))
+from scrape_tunindex import _clean  # noqa: E402
+
 DATA, OUT, CUT = h3.ROOT / "data", h3.CURATED / "export_2026q4", pd.Timestamp("2026-09-15")
 
 
 def titles() -> pd.DataFrame:
-    n = pd.read_csv(DATA / "raw" / "ilboursa_fresh" / "ilboursa.csv", sep=";", encoding="utf-8-sig", dtype=str)
+    path = DATA / "raw" / "ilboursa_fresh" / "ilboursa.csv"
+    path = path if path.exists() else DATA / "raw" / "ilboursa_d1" / "ilboursa_headlines.csv"
+    n = pd.read_csv(path, sep=";", encoding="utf-8-sig", dtype=str)
     n["headline"] = n.headline.str.replace("’", "'").str.split().str.join(" ")
-    n = n.drop_duplicates(["headline", "date"])
+    n = n[n.date >= "2026-01-01"].drop_duplicates(["headline", "date"])
     low = n.headline.str.lower()
     names = pd.Series("", index=n.index)
     for ticker, pat in h3.issuer_patterns().items():
@@ -52,7 +62,16 @@ def rebase(old: pd.Series, new: pd.Series, name: str) -> pd.Series:
     return new[new.index > CUT] * ratio.median()
 
 
+def prices(ticker_file) -> pd.DataFrame:
+    return _clean([pd.read_csv(ticker_file, sep=";")])
+
+
 def main() -> None:
+    if "--needed" in sys.argv:
+        t = titles()
+        t = t[(t.date > str(CUT.date())) & t.companies.notna() & ~t.price_report]
+        print("PX1", *sorted(set(";".join(t.companies).split(";"))))
+        return
     OUT.mkdir(exist_ok=True)
     old = pd.read_csv(h3.CURATED / "export" / "headlines.csv", low_memory=False)
     new = titles()
@@ -62,17 +81,19 @@ def main() -> None:
 
     px = pd.read_csv(h3.CURATED / "export" / "stock_prices.csv", parse_dates=["Date"])
     parts = [px]
-    for path in sorted((DATA / "raw" / "bvmt_fresh").glob("*.csv")):
-        if path.stem == "PX1":
+    for path in sorted((DATA / "raw" / "bvmt_fresh").glob("cotations_*.csv")):
+        ticker = path.stem.removeprefix("cotations_")
+        if ticker == "PX1":
             continue
-        n = pd.read_csv(path, parse_dates=["date"]).set_index("date")
-        o = px[px.Ticker == path.stem].drop_duplicates("Date").set_index("Date").Close
-        c = rebase(o, n.close, path.stem)
-        parts.append(pd.DataFrame({"Ticker": path.stem, "Date": c.index, "Close": c.to_numpy(), "Volume": n.volume.reindex(c.index).to_numpy()}))
+        n = prices(path).set_index("date")
+        o = px[px.Ticker == ticker].drop_duplicates("Date").set_index("Date").Close
+        c = rebase(o, n.close, ticker)
+        parts.append(pd.DataFrame({"Ticker": ticker, "Date": c.index, "Close": c.to_numpy(), "Volume": n.volume.reindex(c.index).to_numpy()}))
     pd.concat(parts, ignore_index=True).to_csv(OUT / "stock_prices.csv", index=False)
 
     ix = pd.read_csv(h3.RAW / "tunindex_2010_today.csv")
-    n = pd.read_csv(DATA / "raw" / "bvmt_fresh" / "PX1.csv")
+    n = prices(DATA / "raw" / "bvmt_fresh" / "cotations_PX1.csv")
+    n["date"] = n.date.dt.strftime("%Y-%m-%d")
     both = ix.merge(n, on="date")
     assert len(both) > 20 and np.allclose(both.close_x, both.close_y), "the index history changed"
     pd.concat([ix, n[n.date > ix.date.max()]], ignore_index=True).to_csv(OUT / "tunindex.csv", index=False)
