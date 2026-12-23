@@ -19,7 +19,18 @@ prices, does the news tell you anything more?
 
 ## Short answer
 
-What the news says doesn't help. When it comes out does.
+For the index, the news doesn't help. For single stocks it does, in two ways: when it comes
+out, and what a results title says.
+
+**What it says.** When a company's results come out while the market is shut and the title
+clearly says they are good or bad, the stock's next move goes that way about 7 times in 10:
+**70.5% [62%, 80%]** of 112 moves in 2023-2026, with the rule frozen before those years were
+scored. Counting all 140 calls, 56% were right, 20% met an unchanged price and 24% were wrong.
+The effect is gone by the next few trades, so it is a finding about how the market reacts, not
+a trading strategy. The full story is in [title_direction.ipynb](title_direction.ipynb), with a
+[visual summary](docs/title_direction.html) to download and open.
+
+**When it comes out.**
 
 When a listed company is in the news after the market closes at 14:10, its next trade moves
 more than its recent volatility would predict. The extra movement is about 40% of an average
@@ -38,7 +49,7 @@ Each number is how much bigger the next move is, as a share of an average move, 
 allowing for the stock's own recent swings. Brackets are 95% intervals. Before running
 anything we agreed that an effect under 10% would not be worth reporting.
 
-The tone of the news is a different story. Sentiment scores from a French language model
+A general tone score is a different story. Sentiment scores from a French language model
 never improved a forecast of the index at any horizon we tried, and a word list chosen by
 how prices actually reacted did no better for individual stocks.
 
@@ -112,6 +123,7 @@ with the pre-registrations next to it in [audit/](audit/).
 | Do company news days move that company's next trade more? | Yes, in all three periods (+12%, +18%, +15.5%). | AUDIT §P2, §F2.4 |
 | Is that because of news published after the close? | Yes (table above). | AUDIT §P2t, §F2.4 |
 | Does a word list learned from price reactions add anything? | No gain worth having. | AUDIT §P3 |
+| Does a clear results title predict whether the stock rises or falls next? | Yes, 70.5% of moves when the market was shut. | AUDIT §TD |
 | Can past prices alone warn of a big drop in a stock? | Yes, at 2 to 2.5 times the base rate. | AUDIT §W, §F2.4 |
 
 </details>
@@ -216,6 +228,7 @@ preprocessing/   corpus, labels, sentiment model, tests of each question, unit t
 audit/           data audit, pre-registrations, AUDIT_REPORT.md
 colab/           GPU notebook for training and scoring
 docs/            final report, PRD, pipeline reference, README figure
+title_direction.ipynb   company titles and the direction of the next move
 tunindex_forecast_anomalies.ipynb   forecasts, anomalies and news titles, in one notebook
 TsEDA.ipynb      time-series exploration
 ```

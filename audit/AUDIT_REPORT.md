@@ -2440,3 +2440,40 @@ here confirms or replaces those results.
 **Choices made after seeing results.** The weekend stratum in the index theme tests, and the
 firm filters. The central-bank pattern is a hypothesis for a pre-registered test on sessions
 after 2026-09-16.
+
+## TD. Company titles and the direction of the next move (2026-12-23)
+
+`title_direction.ipynb` (run all cells) regenerates every number. Pre-registration:
+`audit/PREREG_TITLES.md`, tag `prereg-titles-v1` (commit `cbc0689`), made before the
+2023-2026 run. Asked for by the owner outside ADR-001 and ADR-002.
+
+**Question.** P2, P2t, P3 and F measured the size of a stock's move after news. This asks
+whether a results title that is clearly good or bad predicts its direction.
+
+**Rule A (primary).** Results word + direction word in the title, published while the market
+was shut (after 14:10, before 09:00, or a day off). Good = up, bad = down. No fitted parameter.
+
+| | calls | moved | hit rate [95% CI] | balanced | right / flat / wrong | verdict |
+|---|---|---|---|---|---|---|
+| A, design 2014-2022 | 576 | 480 | 65.2% [60.8, 69.5] | 69.0% | 54 / 17 / 29% | |
+| **A, final 2023-2026** | 140 | 112 | **70.5% [61.6, 79.5]** | 75.7% | 56 / 20 / 24% | **CONFIRMED** |
+| B, text model, confident fifth, final | 226 | 182 | 71.4% [65.1, 78.1] | 73.6% | 58 / 19 / 23% | CONFIRMED |
+| C, text model, confident tenth, final | 122 | 105 | 70.5% [61.9, 79.2] | 68.2% | 61 / 14 / 25% | CONFIRMED |
+| control: A 10 trades later, final | 131 | 93 | 47.3% [36.6, 58.3] | | | chance |
+| control: past prices only, final | 151 | 127 | 53.5% [45.1, 62.0] | | | chance |
+
+**After the final test (not pre-registered).** Relative to the index 64.3% [56.5, 72.2].
+Keeping moves beyond 10%: 71.1%. Dropping any one of 37 stocks: 68.6% to 71.8%. Resampling
+stocks: [61.3, 78.2]. One trade later: 56.2% [47.4, 65.0]. A separate plain-Python
+implementation of A gives the same 140 calls and 79 of 112.
+
+**Reading.**
+- Content matters for direction. This narrows "the content results stand" in §F: v3 tone and
+  P3's words were tested on the size of firm moves and on the index, not on this.
+- C led in design and does not beat A in the final run: part of its design lead was selection.
+- Only 18 of the 112 moves followed bad news (15 right).
+
+**Limits.** The final period was held out from building the rule but is not untouched (§F and
+§TS measured move sizes in it). Moves are close to close; the opening price and costs were
+not studied. All timed titles come from ilboursa. The text model uses more than two
+text features, an exception to the project rule, logged in the pre-registration.
