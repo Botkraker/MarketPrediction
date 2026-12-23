@@ -80,6 +80,10 @@ already been scored on.
 | Catching the move | In 2014-2020, about 60% of it came after the opening price. Later opening prices in the data are unreliable. |
 | The index | 74% right on confident days, but always saying "up" on those days gives 71%. Not proven. |
 
+**The fresh test.** Titles from 16 September to 22 December 2026, data nothing here had used, were
+run once: the original rule was right on **7 of 9 moves** (supported; 95% interval 50% to 100%).
+All nine calls were "up", so it does not yet show that the rule can call a fall on new data.
+
 ### When it comes out: bigger moves after the close
 
 When a listed company is in the news after the market closes at 14:10, its next trade moves

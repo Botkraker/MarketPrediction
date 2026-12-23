@@ -2508,3 +2508,31 @@ be used.
 **Fresh test: not run.** ilboursa answers automated requests with a block page and the exchange's
 site did not respond. `preprocessing/extend_titles.py` reads price files saved by hand. One
 change to the notebook after the tag: it skips the fresh section while those files are missing.
+
+### TD.3 Fresh test: titles 2026-09-16 to 2026-12-22
+
+Run after TD.2's "not run" note, under the frozen rules of `PREREG_TITLES2.md`
+(`prereg-titles-v2`). `preprocessing/extend_titles.py`, then `title_direction_part2.ipynb`.
+
+| rule | calls | moved | right | hit rate [95% CI] | verdict |
+|---|---|---|---|---|---|
+| **A** | 12 | 9 | 7 | 77.8% [50, 100] | **SUPPORTED** (rule: at least 60%) |
+| R1 | 1 | 1 | 1 | | too few |
+| R2 | 13 | 10 | 7 | 70.0% [37.5, 91.7] | incomplete, see below |
+| R3 | 12 | 9 | 7 | 77.8% [50, 100] | |
+| R4 index | 15 | 15 | 11 | 73.3% [46.7, 93.3] | past prices only 72.2%: no difference |
+
+**What it cannot show.** All nine moved calls of A said "up" (Q3 results, all good news), so
+the best constant guess also scores 77.8% and no bad-news call was tested. Post hoc: the same
+12 stocks rose on 38% of their moving days from 16 September to 31 October (292 stock-days);
+7 or more of 9 at that rate has probability 0.02.
+
+**Deviations.**
+- Price files were saved by hand from ilboursa's download page. Titles from 2026-10-06 were read
+  from its news list in a browser, one requested day per page, so a very busy day may be
+  incomplete, as with the scraper.
+- Astree's first file shared only 2 days with the old data and was left out (11 calls, 6 of 8).
+  A second file was added after that run.
+- Prices were collected for the stocks A needs and ten others, not for every company named, so
+  R2's text-model calls are incomplete.
+- The notebook's fresh window now ends on 2026-12-22 as pre-registered (the code had no end).
