@@ -19,7 +19,7 @@ prices, does the news tell you anything more?
 
 ## Short answer
 
-For the index, the news doesn't help. For single stocks it does, in two ways: when it comes
+For the index, the news adds little or nothing. For single stocks it helps, in two ways: when it comes
 out, and what a results title says.
 
 ### What the title says: right about 7 times in 10
@@ -56,15 +56,33 @@ reading the same titles did about as well (71%), but not better.
 
 **What it can't do**
 
-- It predicts single stocks, not the Tunindex.
+- It predicts single stocks. For the Tunindex there is a hint, not a result (below).
 - The 70.5% counts only days when the price moved. Of 100 calls, about 56 are right, 20 meet an
   unchanged price and 24 are wrong.
-- It speaks rarely, about 38 times a year.
+- It speaks rarely, about 38 times a year (71 with the extension below).
 - It is not a trading strategy or investment advice. One trade later the rate falls to 56%, which
   could be chance, and opening prices and trading costs were not studied.
 
 Read the full story in [title_direction.ipynb](title_direction.ipynb), or download the
 [interactive page](docs/title_direction.html), where you can type a title and see the rule's call.
+
+**Pushing the limits**
+
+[title_direction_part2.ipynb](title_direction_part2.ipynb) works on each weakness. The new rules
+were frozen (`prereg-titles-v2`) before being scored on 2023-2026, a period the original rule had
+already been scored on.
+
+| Limit | Result on 2023-2026 |
+|---|---|
+| Few calls | Adding the text model's confident calls gives 71 a year, still 70.8% right [64%, 77%]. On moves the original rule never called, it was right 71% of 100 times. |
+| Unchanged prices | Skipping stocks that rarely move cuts them from 20% to 14%, with a hit rate of 70.9%. |
+| Accuracy | With a figure above 30% in the title, 14 of 16 moves were right. Too few to trust the exact number. |
+| Catching the move | In 2014-2020, about 60% of it came after the opening price. Later opening prices in the data are unreliable. |
+| The index | 74% right on confident days, but always saying "up" on those days gives 71%. Not proven. |
+
+**The fresh test.** Titles from 16 September to 22 December 2026, data nothing here had used, were
+run once: the original rule was right on **7 of 9 moves** (supported; 95% interval 50% to 100%).
+All nine calls were "up", so it does not yet show that the rule can call a fall on new data.
 
 ### When it comes out: bigger moves after the close
 
@@ -265,6 +283,7 @@ audit/           data audit, pre-registrations, AUDIT_REPORT.md
 colab/           GPU notebook for training and scoring
 docs/            final report, PRD, pipeline reference, README figure
 title_direction.ipynb   company titles and the direction of the next move
+title_direction_part2.ipynb   the same rule, pushed on its limits
 tunindex_forecast_anomalies.ipynb   forecasts, anomalies and news titles, in one notebook
 TsEDA.ipynb      time-series exploration
 ```

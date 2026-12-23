@@ -49,22 +49,22 @@ ul{padding-left:1.1em;margin:18px 0 0;max-width:64ch}li{margin:.55em 0}a{color:i
 </div></section>
 <section style="border-top:1px solid var(--line)"><div class="two"><div><h2>A model that knows when to stay silent</h2>
  <p>A second model reads every company title, not just results. Asked about all of them it is barely better than chance. Allowed to answer only when it is sure, it reaches 71%.</p>
- <p>Past prices alone never get there, however selective they are.</p></div>
+ <p>Past prices alone never get there, however selective they are.</p><p>Joined to the first rule, it nearly doubles the number of calls and stays right 70.8% of the time.</p></div>
  <div><svg id="cur" role="img" aria-label="Accuracy rises from 55 percent when the model answers every time to about 71 percent when it answers for the most confident 14 percent. The price-only model stays between 53 and 55 percent."></svg></div></div></section>
 <section class="field"><div class="two"><div><h2>How it was kept honest</h2><ul>
  <li>Built on 2014-2022, where the rule was right 65% of the time.</li>
  <li>The rule, the cut-offs and the meaning of success were written down and tagged in git before 2023-2026 was scored.</li>
  <li>Dealing the same titles out at random did as well in 4 of 20,000 tries.</li>
  <li>Removing any single stock leaves the rate between 69% and 72%.</li>
- <li>Separately written code gives the same 79 of 112.</li></ul></div>
+ <li>Separately written code gives the same 79 of 112.</li><li>On titles from 16 September to 22 December 2026, collected later, it was right on 7 of 9 moves. All nine calls were "up", so falls are still untested there.</li></ul></div>
  <div><h2>What it cannot do</h2><ul>
- <li>It does not predict the Tunindex. News titles showed no use there.</li>
- <li>It speaks about 38 times a year.</li>
+ <li>It does not reliably predict the Tunindex. The best model was right 74% of the time, but always saying "up" on the same days gives 71%.</li>
+ <li>It speaks about 38 times a year, or 71 when the second model's confident calls are added.</li>
  <li>You have to be early. One trade later the rate is 56%, which could be chance.</li>
- <li>The opening price and trading costs were not studied, so this is not a trading strategy or investment advice.</li>
+ <li>In 2014-2020 about 60% of the move came after the opening price. Later opening prices are unreliable and costs were not studied, so this is not a trading strategy or investment advice.</li>
  <li>Bad news was called right 15 times out of 18, too few to lean on.</li>
  <li>Earlier project phases had measured the size of moves in 2023-2026, though not their direction from titles.</li></ul></div></div></section>
-<section><p style="margin:0">Method, code and every number: <a href="https://github.com/Botkraker/MarketPrediction">github.com/Botkraker/MarketPrediction</a>, notebook title_direction.ipynb. Data: ilboursa titles and closing prices from the Tunis exchange.</p></section>
+<section><p style="margin:0">Method, code and every number: <a href="https://github.com/Botkraker/MarketPrediction">github.com/Botkraker/MarketPrediction</a>, notebooks title_direction.ipynb and title_direction_part2.ipynb. Data: ilboursa titles and closing prices from the Tunis exchange.</p></section>
 </main>
 <script>{
 const D={"p": [[-5, 0.481, 0.381, 0.578], [-4, 0.558, 0.468, 0.649], [-3, 0.505, 0.416, 0.602], [-2, 0.482, 0.388, 0.58], [-1, 0.49, 0.388, 0.598], [0, 0.705, 0.618, 0.792], [1, 0.562, 0.475, 0.65], [2, 0.538, 0.442, 0.63], [3, 0.47, 0.368, 0.573], [4, 0.529, 0.435, 0.62], [5, 0.426, 0.321, 0.523], [6, 0.505, 0.406, 0.608], [7, 0.462, 0.362, 0.567], [8, 0.532, 0.436, 0.63], [9, 0.446, 0.349, 0.541], [10, 0.473, 0.366, 0.585]], "m": [[1.0, 0.552, 0.524, 0.58], [0.775, 0.564, 0.53, 0.595], [0.577, 0.583, 0.548, 0.621], [0.367, 0.615, 0.57, 0.659], [0.246, 0.633, 0.577, 0.688], [0.139, 0.714, 0.651, 0.78], [0.075, 0.705, 0.622, 0.792]], "b": [[1.0, 0.53, 0.501, 0.557], [0.783, 0.541, 0.512, 0.569], [0.58, 0.541, 0.505, 0.576], [0.38, 0.543, 0.498, 0.59], [0.285, 0.548, 0.499, 0.603], [0.188, 0.545, 0.476, 0.607], [0.093, 0.535, 0.45, 0.618]], "y": [[2023, 0.625, 0.462, 0.778, 40], [2024, 0.69, 0.516, 0.889, 29], [2025, 0.84, 0.682, 0.962, 25], [2026, 0.722, 0.5, 0.909, 18]]},$=i=>document.getElementById(i),pc=v=>Math.round(v*100)+'%';
