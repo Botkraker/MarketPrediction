@@ -22,15 +22,51 @@ prices, does the news tell you anything more?
 For the index, the news doesn't help. For single stocks it does, in two ways: when it comes
 out, and what a results title says.
 
-**What it says.** When a company's results come out while the market is shut and the title
-clearly says they are good or bad, the stock's next move goes that way about 7 times in 10:
-**70.5% [62%, 80%]** of 112 moves in 2023-2026, with the rule frozen before those years were
-scored. Counting all 140 calls, 56% were right, 20% met an unchanged price and 24% were wrong.
-The effect is gone by the next few trades, so it is a finding about how the market reacts, not
-a trading strategy. The full story is in [title_direction.ipynb](title_direction.ipynb), with a
-[visual summary](docs/title_direction.html) to download and open.
+### What the title says: right about 7 times in 10
 
-**When it comes out.**
+When a company's results come out while the market is closed, and the title clearly says they
+are good or bad, the stock's next move usually follows.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/title_direction_dark.svg">
+    <img src="docs/assets/title_direction.svg" width="820" alt="Share of calls that were right on 2023-2026, judged on trades before and after the title. 70.5% on the first trade after the title; between 43% and 56% on every other trade from five before to ten after.">
+  </picture>
+</p>
+
+Each dot judges the same titles on a different trade, on 2023-2026 data. Bars are 95% intervals.
+
+| | Right |
+|---|---|
+| 2014-2022, used to build the rule | 65% |
+| **2023-2026, tested once** | **70.5%** (79 of 112 moves, 95% interval 62% to 80%) |
+| Same titles, judged 10 trades later | 47%, a coin flip |
+
+The rule is a short list of French words. "Bénéfice net en hausse de 12%" means up, "Recul de 9%
+du chiffre d'affaires" means down, and anything unclear gets no call. A machine-learning model
+reading the same titles did about as well (71%), but not better.
+
+**Why you can trust it**
+
+- The rule and the definition of success were [written down](audit/PREREG_TITLES.md) and tagged
+  in git (`prereg-titles-v1`) before 2023-2026 was scored.
+- Separately written code gives the same 79 out of 112.
+- Removing any single stock leaves the rate between 69% and 72%.
+- Dealing the titles out at random did as well in only 4 of 20,000 tries.
+
+**What it can't do**
+
+- It predicts single stocks, not the Tunindex.
+- The 70.5% counts only days when the price moved. Of 100 calls, about 56 are right, 20 meet an
+  unchanged price and 24 are wrong.
+- It speaks rarely, about 38 times a year.
+- It is not a trading strategy or investment advice. One trade later the rate falls to 56%, which
+  could be chance, and opening prices and trading costs were not studied.
+
+Read the full story in [title_direction.ipynb](title_direction.ipynb), or download the
+[interactive page](docs/title_direction.html), where you can type a title and see the rule's call.
+
+### When it comes out: bigger moves after the close
 
 When a listed company is in the news after the market closes at 14:10, its next trade moves
 more than its recent volatility would predict. The extra movement is about 40% of an average
