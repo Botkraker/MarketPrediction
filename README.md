@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.12-111111?style=flat-square" alt="Python 3.12">
   <img src="https://img.shields.io/badge/tests-153%20passing-111111?style=flat-square" alt="153 tests passing">
-  <img src="https://img.shields.io/badge/every%20test-pre--registered-111111?style=flat-square" alt="Every test pre-registered">
+  <img src="https://img.shields.io/badge/core%20tests-pre--registered-111111?style=flat-square" alt="Core tests pre-registered">
   <img src="https://img.shields.io/badge/data-DVC%20on%20DagsHub-111111?style=flat-square" alt="Data on DagsHub via DVC">
   <img src="https://img.shields.io/badge/language-French%20news-111111?style=flat-square" alt="French news">
 </p>
@@ -19,12 +19,60 @@ prices, does the news tell you anything more?
 
 ## Short answer
 
-What the news says doesn't help. When it comes out does.
+For the index, the news doesn't help. For single stocks it does, in two ways: when it comes
+out, and what a results title says.
+
+### What the title says: right about 7 times in 10
+
+When a company's results come out while the market is closed, and the title clearly says they
+are good or bad, the stock's next move usually follows.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/title_direction_dark.svg">
+    <img src="docs/assets/title_direction.svg" width="820" alt="Share of calls that were right on 2023-2026, judged on trades before and after the title. 70.5% on the first trade after the title; between 43% and 56% on every other trade from five before to ten after.">
+  </picture>
+</p>
+
+Each dot judges the same titles on a different trade, on 2023-2026 data. Bars are 95% intervals.
+
+| | Right |
+|---|---|
+| 2014-2022, used to build the rule | 65% |
+| **2023-2026, tested once** | **70.5%** (79 of 112 moves, 95% interval 62% to 80%) |
+| Same titles, judged 10 trades later | 47%, a coin flip |
+
+The rule is a short list of French words. "Bénéfice net en hausse de 12%" means up, "Recul de 9%
+du chiffre d'affaires" means down, and anything unclear gets no call. A machine-learning model
+reading the same titles did about as well (71%), but not better.
+
+**Why you can trust it**
+
+- The rule and the definition of success were [written down](audit/PREREG_TITLES.md) and tagged
+  in git (`prereg-titles-v1`) before 2023-2026 was scored.
+- Separately written code gives the same 79 out of 112.
+- Removing any single stock leaves the rate between 69% and 72%.
+- Dealing the titles out at random did as well in only 4 of 20,000 tries.
+
+**What it can't do**
+
+- It predicts single stocks, not the Tunindex.
+- The 70.5% counts only days when the price moved. Of 100 calls, about 56 are right, 20 meet an
+  unchanged price and 24 are wrong.
+- It speaks rarely, about 38 times a year.
+- It is not a trading strategy or investment advice. One trade later the rate falls to 56%, which
+  could be chance, and opening prices and trading costs were not studied.
+
+Read the full story in [title_direction.ipynb](title_direction.ipynb), or download the
+[interactive page](docs/title_direction.html), where you can type a title and see the rule's call.
+
+### When it comes out: bigger moves after the close
 
 When a listed company is in the news after the market closes at 14:10, its next trade moves
 more than its recent volatility would predict. The extra movement is about 40% of an average
 move. We found it in 2016-2020, confirmed it in 2021-2022, and confirmed it again on
-2023-2026 prices that we downloaded after the test was written down and frozen. News
+2023-2026 prices whose returns nobody had looked at before the test was written down and
+frozen. News
 published during trading hours shows no effect we could detect.
 
 | Period | News after the close | News before the close |
@@ -37,7 +85,7 @@ Each number is how much bigger the next move is, as a share of an average move, 
 allowing for the stock's own recent swings. Brackets are 95% intervals. Before running
 anything we agreed that an effect under 10% would not be worth reporting.
 
-The tone of the news is a different story. Sentiment scores from a French language model
+A general tone score is a different story. Sentiment scores from a French language model
 never improved a forecast of the index at any horizon we tried, and a word list chosen by
 how prices actually reacted did no better for individual stocks.
 
@@ -58,6 +106,22 @@ weeks ahead. That also held on the 2023-2026 prices.
 
 The full write-up is in [docs/REPORT.md](docs/REPORT.md).
 
+## Forecasting and anomalies from the close alone
+
+[tunindex_forecast_anomalies.ipynb](tunindex_forecast_anomalies.ipynb) is a second, self-contained
+look at the same market. It uses only the daily close, fits ARMA, ARIMA, SARIMA, ARCH and GARCH
+models, flags the days they did not expect, and checks those days against the news titles. It
+is exploratory: unlike the tests below, it was not pre-registered. Details are in AUDIT_REPORT,
+section TS.
+
+| Question | Result |
+|---|---|
+| Next-day return, 2019-2026 | ARMA(1,0) explains about 9% of the variance [4%, 14%]; the more complex models do no better |
+| Next-day risk, 2019-2026 | GARCH(1,1) beats a moving-average rule; its 95% range held 94.9% of days |
+| Abnormal days since 2014 | 21 of 3,160 sessions at the 1% level |
+| Do titles explain them? | No better than chance for the index |
+| Single stocks | after company news published once the market has closed, an unusual next move is 4.7 times as common [3.6, 6.0], though about 95% of such news is followed by an ordinary move |
+
 ## Turkey and Tunisia side by side
 
 | | Borsa Istanbul (Ibrahim, Khan & Kaplan, 2025) | Tunis Stock Exchange (this project) |
@@ -71,7 +135,7 @@ The full write-up is in [docs/REPORT.md](docs/REPORT.md).
 
 ## How the tests were run
 
-Every test was written down and tagged in git before we looked at the data that would judge
+Apart from the exploratory notebook above, every test was written down and tagged in git before we looked at the data that would judge
 it. Each one was built on an early period and then run once on a later period kept aside
 for that purpose. Before a result counted, the code had to recover a fake signal planted in
 the data and had to ignore news shifted to the wrong dates. Each test also fixed in advance
@@ -95,6 +159,7 @@ with the pre-registrations next to it in [audit/](audit/).
 | Do company news days move that company's next trade more? | Yes, in all three periods (+12%, +18%, +15.5%). | AUDIT §P2, §F2.4 |
 | Is that because of news published after the close? | Yes (table above). | AUDIT §P2t, §F2.4 |
 | Does a word list learned from price reactions add anything? | No gain worth having. | AUDIT §P3 |
+| Does a clear results title predict whether the stock rises or falls next? | Yes, 70.5% of moves when the market was shut. | AUDIT §TD |
 | Can past prices alone warn of a big drop in a stock? | Yes, at 2 to 2.5 times the base rate. | AUDIT §W, §F2.4 |
 
 </details>
@@ -199,6 +264,8 @@ preprocessing/   corpus, labels, sentiment model, tests of each question, unit t
 audit/           data audit, pre-registrations, AUDIT_REPORT.md
 colab/           GPU notebook for training and scoring
 docs/            final report, PRD, pipeline reference, README figure
+title_direction.ipynb   company titles and the direction of the next move
+tunindex_forecast_anomalies.ipynb   forecasts, anomalies and news titles, in one notebook
 TsEDA.ipynb      time-series exploration
 ```
 

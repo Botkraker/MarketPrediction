@@ -5,6 +5,8 @@ pyarrow==21.0.0
 scipy==1.16.3
 scikit-learn==1.8.0
 statsmodels==0.14.5
+arch==8.0.0
+jupyterlab
 
 # Sentiment instrument and translation (GPU recommended; see colab/)
 torch==2.9.1

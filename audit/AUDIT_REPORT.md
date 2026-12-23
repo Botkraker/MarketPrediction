@@ -2257,10 +2257,44 @@ Pre-registration: `audit/PREREG_F.md`.
 - `OMP_NUM_THREADS=1 python3 preprocessing/f.py --confirm` → `data/curated/f_confirm.json`.
 - W, by a guarded call of the tagged `f.w_run` (PREREG_F §9, a2) → `data/curated/f_w_confirm.json`.
 
-**Deviations** (PREREG_F §9). Both were decided without sight of any result.
+**The W call** (a2), exactly as run on 2026-10-07. It runs inside `frozen_code_on`, the same
+path as `--confirm`:
+
+```bash
+OMP_NUM_THREADS=1 python3 - <<'PY'
+import json, sys
+sys.path.insert(0, "preprocessing")
+import f
+from p3 import code_matches_tag
+out = f.h3.CURATED / "f_w_confirm.json"
+if not (f.bench.tag_exists(f.TAG) and code_matches_tag(f.TAG)) or out.exists():
+    raise SystemExit("needs the tag, the tagged code, and no earlier W run")
+with f.frozen_code_on(f.F_START, f.END):
+    res = f.w_run(f.F_START, f.END)
+print(res["rule"], "->", f.save("f_w_confirm", res))
+PY
+```
+
+**Deviations** (PREREG_F §9). Neither changed a decisive test.
 - **a1.** The first run under `prereg-f-v1` crashed on `log(0)` in the trading-gap secondary,
   before writing or printing anything. Zero gaps are now clipped at 1 session (owner).
-- **a2.** The tagged runner did not call W. W was run once, separately, with its tagged code.
+- **a2.** The tagged runner did not call W. W was run once, separately, with its tagged code,
+  after P2's and P2t's results had been seen. W's spec and rule have no free choice.
+
+**What "frozen" covers.**
+- The spec was frozen at `prereg-f-v1`, before any 2023+ return was looked at.
+  - It was shaped on 2016–2022: P2t was written after P2's sealed 2021–22 result.
+- The first `--confirm` under that tag read the 2023+ prices and finished P2 and P2t in
+  memory, then crashed in a secondary without saving or printing anything. `a1` was tagged
+  after that.
+- The models are not trained on one period and tested on another. Each regression is
+  estimated on 2023–26 itself: its coefficients, firm intercepts, bootstrap SE, random-flag
+  centring and SESOI all come from that window.
+  - Earlier prices enter only as lags (HAR terms, gaps, Dimson betas).
+  - The 2022-H2 closes also set the six rescale factors (§F2.2).
+
+**A small timing ambiguity.** 4 of D1's 26,697 headline-date keys carry two different
+publication times. `p2t.timed_news` keeps the first one listed.
 
 **Decisive family** (Holm across the three; each effect as a share of the run's mean
 |AR_1|, 0.01251):
@@ -2277,7 +2311,10 @@ nobody had analysed.
 **Units.**
 - P2t: 44,489 volatility units on 912 dates. Flagged days: 365 after close, 749 before
   close, 661 untimed.
-- P2: 47,304 firm trade days from 73 firms. Dropped:
+- P2: 44,498 volatility units, from a pool of 47,304 firm trade days and 73 firms. P2t's
+  count (44,489) differs because P2t drops phantom sessions and P2 keeps them, as each was
+  tagged. Dropped from the pool (the reasons overlap, and rows whose HAR terms are not yet
+  defined also leave through `p2.rows`):
   - previous trade more than 5 sessions back: 801;
   - next trade more than 5 sessions ahead: 861;
   - a move over 10% in the 1-trade window: 542;
@@ -2363,3 +2400,80 @@ therefore not a by-product of after-close news being mostly results announcement
 
 The rules are coarse: "other" mixes governance, contracts and sector news. No test was run
 on these types.
+
+## TS. Close-only forecasts, anomalies and news titles (exploratory, 2026-12-23)
+
+`tunindex_forecast_anomalies.ipynb` (run all cells) regenerates every number here.
+
+**Status.** Exploratory, asked for by the owner outside ADR-001 and ADR-002. No
+pre-registration. The index and firm data had been used by H1-H3, P1-P2t and F, so nothing
+here confirms or replaces those results.
+
+**Method.**
+- The models see the Tunindex close only, as log returns. High and low serve once, to drop
+  the 19 copied sessions (§8i.7).
+- Orders are chosen by BIC on 2010-2018: ARMA(1,0), and GARCH(1,1) with Student-t errors.
+- One-step walk-forward from 2014, refit every 60 sessions, scored from 2019. Rewriting day
+  t onward leaves the forecast for day t unchanged.
+- An index anomaly is a return with a two-sided probability under 1% in the forecast made
+  the session before. A 5% label is used where 1% leaves too few days.
+
+| Question | Result |
+|---|---|
+| ARMA(1,0) next return, 2019-2026 (1,917 sessions) | R² vs historical mean 0.093 [0.036, 0.139]; AUC 0.593; direction 57.9% vs 55.9% always up |
+| same, 2024-2026 (665 sessions) | R² 0.096 [0.027, 0.152]; direction 60.3% vs 60.8% always up |
+| GARCH(1,1) variance, QLIKE vs EWMA, 2019-2026 | −0.067 [−0.127, −0.016]; 95% range covers 94.9% |
+| Index anomalies since 2014 | 21 of 3,160 sessions (0.66%); 5% label 150 (4.75%) |
+| Title model (TF-IDF, yearly refits), six arms | AUC 0.47 to 0.54, none beyond the chance limit (about 0.55); planted word 0.74 |
+| Central-bank titles before a 5%-label day | 1.44 times as common, Holm p = 0.045 over 36 tests; 1% label p = 0.096 |
+| Firm titles after 14:10, unusual move at the next trade | rate ratio 4.7 [3.6, 6.0]; 1.1 [0.6, 1.7] ten trades later |
+| same, corporate-action news, volatile stocks and long gaps removed | 4.5 [3.2, 6.0] |
+
+**Reading.**
+- The return result is the known autocorrelation (§8c), not a new signal.
+- The firm result restates P2t's and F's after-close channel as a rate of unusual moves on
+  overlapping data. About 95% of after-close news is still followed by an ordinary move.
+- Firm news before the close also goes with unusual moves (2.9 [2.3, 3.6]). P2t and F found
+  that arm inconclusive for the mean size of the move. Here the title may be reporting a move
+  already under way.
+
+**Choices made after seeing results.** The weekend stratum in the index theme tests, and the
+firm filters. The central-bank pattern is a hypothesis for a pre-registered test on sessions
+after 2026-09-16.
+
+## TD. Company titles and the direction of the next move (2026-12-23)
+
+`title_direction.ipynb` (run all cells) regenerates every number. Pre-registration:
+`audit/PREREG_TITLES.md`, tag `prereg-titles-v1` (commit `cbc0689`), made before the
+2023-2026 run. Asked for by the owner outside ADR-001 and ADR-002.
+
+**Question.** P2, P2t, P3 and F measured the size of a stock's move after news. This asks
+whether a results title that is clearly good or bad predicts its direction.
+
+**Rule A (primary).** Results word + direction word in the title, published while the market
+was shut (after 14:10, before 09:00, or a day off). Good = up, bad = down. No fitted parameter.
+
+| | calls | moved | hit rate [95% CI] | balanced | right / flat / wrong | verdict |
+|---|---|---|---|---|---|---|
+| A, design 2014-2022 | 576 | 480 | 65.2% [60.8, 69.5] | 69.0% | 54 / 17 / 29% | |
+| **A, final 2023-2026** | 140 | 112 | **70.5% [61.6, 79.5]** | 75.7% | 56 / 20 / 24% | **CONFIRMED** |
+| B, text model, confident fifth, final | 226 | 182 | 71.4% [65.1, 78.1] | 73.6% | 58 / 19 / 23% | CONFIRMED |
+| C, text model, confident tenth, final | 122 | 105 | 70.5% [61.9, 79.2] | 68.2% | 61 / 14 / 25% | CONFIRMED |
+| control: A 10 trades later, final | 131 | 93 | 47.3% [36.6, 58.3] | | | chance |
+| control: past prices only, final | 151 | 127 | 53.5% [45.1, 62.0] | | | chance |
+
+**After the final test (not pre-registered).** Relative to the index 64.3% [56.5, 72.2].
+Keeping moves beyond 10%: 71.1%. Dropping any one of 37 stocks: 68.6% to 71.8%. Resampling
+stocks: [61.3, 78.2]. One trade later: 56.2% [47.4, 65.0]. A separate plain-Python
+implementation of A gives the same 140 calls and 79 of 112.
+
+**Reading.**
+- Content matters for direction. This narrows "the content results stand" in §F: v3 tone and
+  P3's words were tested on the size of firm moves and on the index, not on this.
+- C led in design and does not beat A in the final run: part of its design lead was selection.
+- Only 18 of the 112 moves followed bad news (15 right).
+
+**Limits.** The final period was held out from building the rule but is not untouched (§F and
+§TS measured move sizes in it). Moves are close to close; the opening price and costs were
+not studied. All timed titles come from ilboursa. The text model uses more than two
+text features, an exception to the project rule, logged in the pre-registration.
