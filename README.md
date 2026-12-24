@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/door/hero.jpg" width="100%" alt="A blue studded Tunisian door with bougainvillea, showing 70.5%: 79 of 112 price moves, 2023-2026. A headline knocks. Which way does the stock go?">
+</p>
+
 <h1 align="center">Tunindex News</h1>
 
 <p align="center">
@@ -5,11 +9,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.12-111111?style=flat-square" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/tests-153%20passing-111111?style=flat-square" alt="153 tests passing">
-  <img src="https://img.shields.io/badge/core%20tests-pre--registered-111111?style=flat-square" alt="Core tests pre-registered">
-  <img src="https://img.shields.io/badge/data-DVC%20on%20DagsHub-111111?style=flat-square" alt="Data on DagsHub via DVC">
-  <img src="https://img.shields.io/badge/language-French%20news-111111?style=flat-square" alt="French news">
+  <img src="https://img.shields.io/badge/python-3.12-105cb0?style=flat-square" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/tests-153%20passing-105cb0?style=flat-square" alt="153 tests passing">
+  <img src="https://img.shields.io/badge/core%20tests-pre--registered-105cb0?style=flat-square" alt="Core tests pre-registered">
+  <img src="https://img.shields.io/badge/data-DVC%20on%20DagsHub-105cb0?style=flat-square" alt="Data on DagsHub via DVC">
+  <img src="https://img.shields.io/badge/language-French%20news-105cb0?style=flat-square" alt="French news">
 </p>
 
 A 2025 study of Borsa Istanbul found that news sentiment helps predict the Turkish market.
@@ -27,14 +31,20 @@ out, and what a results title says.
 When a company's results come out while the market is closed, and the title clearly says they
 are good or bad, the stock's next move usually follows.
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/door/questions.jpg" alt="Four questions each headline must pass: which company, could anyone trade on it yet, is it about results, and did things get better or worse."></td>
+    <td width="50%"><img src="docs/assets/door/example.jpg" alt="Example: a Land'Or headline about rising revenue, published before the market opened on 20 October 2026. The call was up and the stock closed 6.0% higher."></td>
+  </tr>
+</table>
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/title_direction_dark.svg">
-    <img src="docs/assets/title_direction.svg" width="820" alt="Share of calls that were right on 2023-2026, judged on trades before and after the title. 70.5% on the first trade after the title; between 43% and 56% on every other trade from five before to ten after.">
-  </picture>
+  <img src="docs/assets/door/mosaic.jpg" width="100%" alt="140 calls from 2023 to 2026 drawn as tiles: 79 right, 33 wrong, 28 where the price did not move.">
 </p>
 
-Each dot judges the same titles on a different trade, on 2023-2026 data. Bars are 95% intervals.
+<p align="center">
+  <img src="docs/assets/door/first_trade.jpg" width="100%" alt="Share of calls that were right, judged on trades before and after the headline: 70.5% on the first trade after it, between 43% and 56% on every other trade.">
+</p>
 
 | | Right |
 |---|---|
@@ -63,8 +73,7 @@ reading the same titles did about as well (71%), but not better.
 - It is not a trading strategy or investment advice. One trade later the rate falls to 56%, which
   could be chance, and opening prices and trading costs were not studied.
 
-Read the full story in [title_direction.ipynb](title_direction.ipynb), or download the
-[interactive page](docs/title_direction.html), where you can type a title and see the rule's call.
+Read the full story in [title_direction.ipynb](title_direction.ipynb).
 
 **Pushing the limits**
 
@@ -281,7 +290,7 @@ scrapers/        one scraper per outlet, plus Tunindex and stock prices
 preprocessing/   corpus, labels, sentiment model, tests of each question, unit tests
 audit/           data audit, pre-registrations, AUDIT_REPORT.md
 colab/           GPU notebook for training and scoring
-docs/            final report, PRD, pipeline reference, README figure
+docs/            final report, PRD, pipeline reference, README figures and make_door_art.py
 title_direction.ipynb   company titles and the direction of the next move
 title_direction_part2.ipynb   the same rule, pushed on its limits
 tunindex_forecast_anomalies.ipynb   forecasts, anomalies and news titles, in one notebook
